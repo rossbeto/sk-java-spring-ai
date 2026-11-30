@@ -1,0 +1,43 @@
+# Local stack (profile local), bound to 127.0.0.1 only. `make up` / `make down`.
+# APP_PORT / MGMT_PORT / DB_PORT_HOST set to an empty value give ephemeral host ports (used by `make smoke`).
+name: sk-java-spring-ai
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: sk_java_spring_ai
+      POSTGRES_USER: sk_java_spring_ai
+      # Local only, bound to 127.0.0.1: no password to keep out of the repository.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1:${DB_PORT_HOST-12432}:5432"]
+    volumes: [db-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sk_java_spring_ai -d sk_java_spring_ai"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 256m
+
+  app:
+    build:
+      context: .
+      args: {VERSION: "${VERSION:-dev}"}
+    image: ${IMAGE:-sk-java-spring-ai:local}
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_HOST: db
+      DB_PORT: "5432"
+    depends_on:
+      db: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${APP_PORT-12400}:8080"
+      - "127.0.0.1:${MGMT_PORT-12401}:8081"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+
+volumes:
+  db-data:

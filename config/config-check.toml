@@ -1,0 +1,25 @@
+# Rules for `make config-check` (scripts/config_check.py; masterplan §5.3) over the Spring profiles.
+[layout]
+format = "yaml"
+deployed = ["ci", "stg", "prod"]
+# Local logs are plain text: structured JSON logging is configured in the deployed profiles only.
+parity_ignore = ["logging.structured.*"]
+
+[layout.files]
+local = "src/main/resources/application-local.yml"
+ci = "src/main/resources/application-ci.yml"
+stg = "src/main/resources/application-stg.yml"
+prod = "src/main/resources/application-prod.yml"
+
+[invariants.deployed]
+"spring.datasource.password" = "${DB_PASSWORD}"
+"app.anthropic.api-key" = "${ANTHROPIC_API_KEY}"
+"management.endpoint.health.show-details" = "never"
+"logging.structured.format.console" = "ecs"
+"spring.datasource.url" = "re:.*sslmode=require.*"
+
+[invariants.prod]
+"logging.level.root" = "re:(INFO|WARN|ERROR)"
+
+[forbidden]
+deployed = ["localhost", "127.0.0.1"]

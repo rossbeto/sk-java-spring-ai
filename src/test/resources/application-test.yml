@@ -1,0 +1,19 @@
+# Unit/slice tests: no database, no model download (the vector store and embedder are in-memory fakes).
+app:
+  environment: test
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+      - org.springframework.ai.vectorstore.pgvector.autoconfigure.PgVectorStoreAutoConfiguration
+      - org.springframework.ai.model.transformers.autoconfigure.TransformersEmbeddingModelAutoConfiguration
+management:
+  health:
+    db:
+      enabled: false
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState  # no database in these tests

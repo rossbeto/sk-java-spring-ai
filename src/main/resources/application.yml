@@ -1,0 +1,63 @@
+# Everything shared by every environment; application-<env>.yml changes only what differs (same keys in each,
+# make config-check). The model is configuration: app.model and spring.ai.*.chat.options.model.
+spring:
+  application:
+    name: sk-java-spring-ai
+  threads:
+    virtual:
+      enabled: true
+  main:
+    banner-mode: off
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:12432}/${DB_NAME:sk_java_spring_ai}
+    username: ${DB_USER:sk_java_spring_ai}
+    password: ${DB_PASSWORD:}
+  flyway:
+    enabled: true
+    clean-disabled: true
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:not-configured}
+      base-url: ${ANTHROPIC_BASE_URL:https://api.anthropic.com}
+      chat:
+        options:
+          model: claude-opus-5-5
+          max-tokens: 16000
+    embedding:
+      transformer:
+        cache:
+          directory: /tmp/onnx-cache
+    vectorstore:
+      pgvector:
+        initialize-schema: false
+        dimensions: 384
+        distance-type: COSINE_DISTANCE
+        index-type: HNSW
+
+app:
+  model: claude-opus-5-5
+  anthropic:
+    base-url: ${ANTHROPIC_BASE_URL:https://api.anthropic.com}
+    api-key: ${ANTHROPIC_API_KEY:}
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db

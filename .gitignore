@@ -1,0 +1,12 @@
+target/
+build/
+.gradle/
+.kotlin/
+.tools/
+*.class
+*.log
+.idea/
+*.iml
+.vscode/
+.env
+
